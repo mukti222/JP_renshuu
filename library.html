@@ -370,11 +370,42 @@ footer {
         <div class="chapter-desc">Soal dan penjelasan tata bahasa Bab 4 &middot; 25 soal (問題1 isian 15, 問題2 susunan kalimat 5, 問題3 bacaan 5).</div>
     </a>
 
+    <button class="chapter-card" id="btnJlpt2025" aria-expanded="false" aria-controls="jlpt2025List">
+        <div class="chapter-meta">
+            <span class="chapter-tag">2 deck</span>
+            <span class="chapter-tag">2025</span>
+            <span class="chapter-arrow kotoba-caret">&rarr;</span>
+        </div>
+        <div class="chapter-title">JLPT N3 2025</div>
+        <div class="chapter-desc">Try out 2025 &middot; 文字・語彙 &amp; 文法・読解 &mdash; klik untuk membuka daftar deck.</div>
+    </button>
+
+    <div class="kotoba-panel" id="jlpt2025List" hidden>
+    <a class="chapter-card" href="jlpt/moji-goi-2025.html">
+        <div class="chapter-meta">
+            <span class="chapter-tag">35 soal</span>
+            <span class="chapter-tag">文字・語彙</span>
+            <span class="chapter-arrow">&rarr;</span>
+        </div>
+        <div class="chapter-title">JLPT Moji Goi 2025</div>
+        <div class="chapter-desc">35 soal 文字・語彙 &middot; 1 poin/soal &middot; Latihan (submit &amp; skor otomatis) + Pembahasan alasan tiap pilihan.</div>
+    </a>
+    <a class="chapter-card" href="jlpt/bunpou-dokkai-2025.html">
+        <div class="chapter-meta">
+            <span class="chapter-tag">38 soal</span>
+            <span class="chapter-tag">文法・読解</span>
+            <span class="chapter-arrow">&rarr;</span>
+        </div>
+        <div class="chapter-title">JLPT Bunpou Dokkai 2025</div>
+        <div class="chapter-desc">18 bunpou + 4 文章の文法 + 16 dokkai &middot; poin sesuai rumus (1 / 1,4 / 3 / 3,5 / 4,5) &middot; Latihan + Pembahasan.</div>
+    </a>
+    </div>
+
     <footer>Question Library &middot; Pilih chapter untuk mulai berlatih</footer>
 </div>
     <script>
     (function () {
-        [['btnKotoba', 'kotobaList'], ['btnDokkai', 'dokkaiList']].forEach(([btnId, listId]) => {
+        [['btnKotoba', 'kotobaList'], ['btnDokkai', 'dokkaiList'], ['btnJlpt2025', 'jlpt2025List']].forEach(([btnId, listId]) => {
             const btn = document.getElementById(btnId);
             const list = document.getElementById(listId);
             if (!btn || !list) return;
