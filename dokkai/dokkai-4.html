@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>読解 — Dokkai 4</title>
+<style>
+:root{
+  --green:#4b9b62; --green-d:#285d37; --pale:#eff8e9; --line:#d9e6d2;
+  --ink:#26332a; --muted:#68766b; --paper:#fff;
+  --gold:#c9a94a; --gold-l:#fff6db; --gold-d:#8a7420;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f3;color:var(--ink);line-height:1.9;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:960px;margin:28px auto 130px;padding:0 18px}
+header{margin-bottom:18px}
+h1{font-size:1.5rem;margin:0 0 6px;color:var(--green-d)}
+.subtitle{color:var(--muted);font-size:.93rem}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 3px 14px #1c3a1b0a}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tag{background:var(--green);color:#fff;font-weight:700;border-radius:5px;padding:2px 10px;font-size:.9rem}
+h2{font-size:1.02rem;margin:0;font-weight:750}
+
+/* ---------- Bacaan ---------- */
+.reading{background:var(--pale);border-radius:10px;padding:18px 20px;font-size:1.04rem}
+.reading p{margin:0 0 12px}
+.reading p:last-child{margin:0}
+.meta-line{font-size:.95rem;color:#41524a;border-bottom:1px dashed #b9cbb4;padding-bottom:10px;margin-bottom:12px}
+.meta-line b{font-weight:750}
+.article{background:#fff;border:2px solid #5b6a5e;border-radius:6px;padding:16px 18px;font-size:1.02rem}
+.article .headline{font-weight:900;font-size:1.28rem;line-height:1.5;margin-bottom:4px;letter-spacing:.02em}
+.article .kicker{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.12em;color:#4a5a4e;border:1px solid #9aa89c;border-radius:3px;padding:1px 8px;margin-bottom:8px}
+
+/* Kalimat yang bisa diklik */
+.sent{cursor:pointer;border-radius:6px;padding:1px 4px;margin:0 -1px;transition:background-color .2s,text-decoration-color .2s,box-shadow .2s;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px}
+.sent:hover{background:linear-gradient(transparent 62%,#ffe9a8 62%);text-decoration-color:var(--gold);text-decoration-thickness:2px;box-shadow:0 0 0 1px #e6d59b inset}
+.sent::after{content:"ID";font-family:system-ui,sans-serif;font-size:.58rem;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--gold);border-radius:4px;padding:1px 4px;margin-left:7px;vertical-align:super;opacity:0;transform:translateY(-2px);transition:opacity .18s,transform .18s;display:inline-block}
+.sent:hover::after{opacity:1;transform:none}
+.sent.is-id::after{content:"JP";background:var(--green)}
+.sent .jp{display:inline}
+.sent .id{display:none;color:#2f5a3c}
+.sent.is-id .jp{display:none}
+.sent.is-id .id{display:inline}
+.sent.a .id,.sent.a .jp{animation:swapIn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes swapIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(min-width:640px){
+  body.dual .sent{display:block;cursor:default;text-decoration:none}
+  body.dual .sent .jp,body.dual .sent .id{display:block}
+  body.dual .sent .id{padding-left:1.2em;font-size:.96rem;border-left:2px solid #cfe0c6;margin-left:.15em}
+  body.dual .sent:hover{background:#fdf7e0}
+  body.dual .sent::after{display:none}
+}
+body.dual .sent{display:block;cursor:default;text-decoration:none}
+body.dual .sent .jp,body.dual .sent .id{display:block}
+body.dual .sent .id{padding-left:1.2em;font-size:.96rem;border-left:2px solid #cfe0c6;margin-left:.15em}
+body.dual .sent:hover{background:#fdf7e0}
+body.dual .sent::after{display:none}
+
+.notes{font-size:.9rem;color:var(--muted);margin-top:12px;line-height:1.8}
+.notes b{color:#41524a}
+
+/* ---------- Soal ---------- */
+.questions{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.q{margin-bottom:18px}
+.q:last-child{margin-bottom:0}
+.q-title{font-weight:750;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.q-title small{display:none;flex:1 0 100%;font-weight:600;color:var(--muted);font-size:.85rem}
+.q.reveal-id .q-title small{display:block;animation:swapIn .25s ease}
+.peek{margin-left:auto;font-family:system-ui,sans-serif;font-size:.68rem;font-weight:800;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:var(--gold-l);color:#6b5714;border:1px solid var(--gold);box-shadow:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.peek:hover{background:var(--gold);color:#fff}
+.peek.open{background:var(--green);border-color:var(--green-d);color:#fff}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid transparent;border-radius:9px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.opt:hover{background:#f4f9f0;border-color:#dfeada;transform:translateX(2px)}
+.opt input{margin-top:8px;accent-color:var(--green);flex:none}
+.opt-jp{font-size:1rem}
+.opt-id{display:none;font-size:.86rem;color:var(--muted);line-height:1.5}
+.opt.reveal .opt-id{display:block;animation:swapIn .25s ease}
+.opt.correct{background:#e8f6e2;border-color:#8bc47a}
+.opt.correct .opt-jp{font-weight:750;color:#237341}
+.opt.correct::after{content:"✓";margin-left:6px;color:#237341;font-weight:900}
+.opt.picked-wrong{background:#fdeeea;border-color:#e0a898}
+.peek-opt{flex:none;margin-left:auto;align-self:center;font-family:system-ui,sans-serif;font-size:.64rem;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--gold-l);color:#6b5714;border:1px solid var(--gold);box-shadow:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.peek-opt:hover{background:var(--gold);color:#fff}
+.peek-opt.open{background:var(--green);border-color:var(--green-d);color:#fff}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;border:0;border-radius:9px;padding:9px 16px;font-weight:750;cursor:pointer;transition:transform .15s,filter .15s,background .2s}
+button:active{transform:translateY(1px)}
+.show{background:linear-gradient(#557a3a,#243a1a);color:#f6ecc0;border:1px solid #7d6a26;box-shadow:0 3px 0 #14240d}
+.show:hover{filter:brightness(1.12)}
+.show.open{background:linear-gradient(#a58c3a,#7d6a26);border-color:#c9a94a;box-shadow:0 3px 0 #4b370b}
+.ans{display:none;margin-top:12px;padding:12px 15px;border-radius:10px;background:#fffdf1;border:1px solid var(--gold);font-size:.94rem}
+.ans.show{display:block;animation:swapIn .3s ease}
+.ans .key{font-weight:800;color:#7d6a26;letter-spacing:.02em}
+.ans ul{margin:8px 0 0;padding-left:20px}
+.ans li{margin:3px 0}
+
+/* ---------- Grafik batang ---------- */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 4px}
+@media(max-width:640px){.charts{grid-template-columns:1fr}}
+.chart{border:1px solid #cfdcc8;border-radius:10px;padding:10px 12px;background:#fff}
+.chart h4{margin:0 0 10px;font-size:.95rem;color:#41524a}
+.crow{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:center;margin-bottom:7px}
+.crow .name{font-size:.82rem}
+.bars{display:flex;flex-direction:column;gap:3px;border-left:1px solid #dfe8d9;padding-left:4px}
+.bar{height:8px;border-radius:3px;background:#a9b3aa}
+.bar.exp{background:#2f3a33}
+.axis{display:flex;justify-content:space-between;font-size:.7rem;color:#7a887d;margin-top:4px;padding-left:54px}
+.legend{display:flex;gap:14px;font-size:.78rem;color:#5b6a5e;margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+/* ---------- Grafik lingkaran ---------- */
+.pies{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin:14px 0 6px;padding:12px;background:#fff;border:1px solid #cfdcc8;border-radius:10px}
+.pie-wrap{text-align:center;font-size:.82rem;color:#41524a}
+.pie{width:150px;height:150px;border-radius:50%;border:2px solid #cfdcc8;margin-bottom:6px}
+.pie-legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.78rem;color:#5b6a5e;justify-content:center;margin-top:8px}
+.pie-legend span{display:inline-flex;align-items:center;gap:5px}
+.pie-legend i{width:11px;height:11px;border-radius:2px;display:inline-block}
+
+/* ---------- Tombol bahasa ---------- */
+.floating{position:fixed;right:18px;bottom:18px;z-index:9;display:flex;gap:4px;background:#203d2a;padding:5px;border-radius:999px;box-shadow:0 6px 24px #0003}
+.floating button{background:transparent;color:#dce9dd;padding:10px 15px;border-radius:999px;font-weight:700}
+.floating button:hover{filter:none;background:#2c5237}
+.floating button.active{background:#fff;color:var(--green-d)}
+.hint{font-size:.84rem;color:var(--muted);margin-top:8px}
+@media(max-width:640px){
+  main{margin:16px auto 120px;padding:0 12px}
+  .panel{padding:15px}
+  .reading{padding:14px 15px}
+  .floating{right:10px;bottom:10px}
+  .floating button{padding:9px 12px;font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="lang-jp">
+<main>
+<header>
+  <h1>日本語読解 ・ Dokkai 4</h1>
+  <div class="subtitle">Klik kalimat mana pun untuk berganti Jepang ⇄ Indonesia. Tombol bahasa di kanan bawah mengganti seluruh bacaan; tombol ID di tiap pilihan hanya menerjemahkan pilihan itu.</div>
+</header>
+
+<!-- ================== SECTION 1 (体育館の会話) ================== -->
+<section class="panel">
+  <div class="panel-head"><span class="tag">問題1</span><h2>次の会話を読んで、あとの文から正しいものを選びなさい。</h2></div>
+
+  <div class="reading">
+    <p><span class="sent"><span class="jp">Aさん：ねえ、この体育館、暑くない？</span><span class="id">A: Eh, gedung olahraga ini panas, ya?</span></span></p>
+    <p><span class="sent"><span class="jp">Bさん：うん、暑い。</span><span class="id">B: Iya, panas.</span></span></p>
+    <p><span class="sent"><span class="jp">窓を閉め切って（※1）いるし、こんなに人が多いから仕方ないよね。</span><span class="id">Jendelanya ditutup rapat semua（※1）, dan orangnya sebanyak ini, jadi tidak bisa dihindari.</span></span></p>
+    <p><span class="sent"><span class="jp">でも、窓を開けたら焦げ臭くって息できないよ。</span><span class="id">Tapi kalau jendelanya dibuka, baunya gosong dan kita tidak bisa bernapas.</span></span></p>
+    <p><span class="sent"><span class="jp">だって、あの大きいタイヤ工場が焼けたんだから。</span><span class="id">Soalnya, pabrik ban besar itu terbakar, kan.</span></span></p>
+    <p><span class="sent"><span class="jp">ほかの避難所（※2）はもっと混んでいるらしいよ。</span><span class="id">Katanya tempat pengungsian lain lebih penuh lagi.</span></span></p>
+    <p><span class="sent"><span class="jp">Aさん：早く家に帰りたい。</span><span class="id">A: Saya ingin cepat pulang ke rumah.</span></span></p>
+    <p><span class="sent"><span class="jp">Bさん：火事もおさまってきている（※3）みたいだし、明日になったら帰れるよ。</span><span class="id">B: Kebakarannya juga sepertinya mulai reda（※3）, jadi besok kita sudah bisa pulang.</span></span></p>
+  </div>
+
+  <div class="notes">
+    <b>（※1）閉め切る（しめきる）</b>：menutup rapat seluruhnya (to keep shut)　／　<b>（※2）避難所（ひなんじょ）</b>：tempat pengungsian / shelter (an emergency shelter)　／　<b>（※3）火事がおさまってきている</b>：kebakarannya mulai bisa dikendalikan (the fire is under control).
+  </div>
+
+  <div class="questions">
+    <div class="q" data-answer="1,3">
+      <div class="q-title">あとの文から正しいものを選びなさい。<small>Pilih pernyataan yang sesuai dengan isi percakapan (jawaban bisa lebih dari satu).</small></div>
+      <label class="opt"><input type="checkbox" name="d4q1" value="1"><span><span class="opt-jp">AさんとBさんは今自宅にいない。</span><span class="opt-id">A dan B saat ini tidak berada di rumah mereka.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q1" value="2"><span><span class="opt-jp">体育館は寒いので、窓を閉め切っている。</span><span class="opt-id">Karena gedung olahraganya dingin, semua jendela ditutup rapat.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q1" value="3"><span><span class="opt-jp">臭いのは、タイヤが焼けたせいである。</span><span class="opt-id">Bau itu disebabkan oleh terbakarnya ban.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q1" value="4"><span><span class="opt-jp">体育館に避難している人は少ない。</span><span class="opt-id">Orang yang mengungsi di gedung olahraga sedikit.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q1" value="5"><span><span class="opt-jp">火事はどんどん広がりそうである。</span><span class="opt-id">Kebakarannya tampaknya akan terus meluas.</span></span></label>
+      <div class="tools"><button class="show" type="button">Show answer</button></div>
+      <div class="ans">
+        <div class="key">Jawaban: 1 dan 3</div>
+        <ul>
+          <li><b>1 ✓</b> — mereka ada di 体育館 (tempat pengungsian) dan ingin pulang besok, jadi sekarang belum di rumah.</li>
+          <li><b>2 ✗</b> — justru panas (「暑い」), bukan dingin.</li>
+          <li><b>3 ✓</b> — 「焦げ臭くって…タイヤ工場が焼けたんだから」: baunya dari ban yang terbakar.</li>
+          <li><b>4 ✗</b> — 「こんなに人が多い」: pengungsinya banyak orang.</li>
+          <li><b>5 ✗</b> — 「火事もおさまってきている」: kebakaran mulai padam, bukan meluas.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== SECTION 2 (新聞記事) ================== -->
+<section class="panel">
+  <div class="panel-head"><span class="tag">問題2</span><h2>次の記事を読んで、あとの問いに答えなさい。</h2></div>
+
+  <div class="article">
+    <div class="kicker">避難場所</div>
+    <div class="headline">窓閉め切り眠れぬ一夜</div>
+    <div class="headline" style="font-size:1.1rem;margin-bottom:10px;">タイヤ工場火災</div>
+    <p><span class="sent"><span class="jp">八日に起きた栃木県のタイヤ工場の火災は、九日朝になって、ようやく鎮火した（※1）。</span><span class="id">Kebakaran pabrik ban di Prefektur Tochigi yang terjadi pada tanggal 8 akhirnya berhasil dipadamkan（※1）pada pagi tanggal 9.</span></span></p>
+    <p><span class="sent"><span class="jp">避難指示解除（※2）が伝えられ、避難場所の体育館から自宅に戻った付近住民は、一様に（※3）「ほっとした」と話していたが、一晩眠れなかったようで疲れた表情をしていた……。</span><span class="id">Pencabutan instruksi pengungsian（※2）diumumkan, dan warga di sekitar yang kembali ke rumah dari gedung olahraga tempat pengungsian serentak（※3）berkata “lega”, tetapi wajah mereka tampak lelah karena sepertinya tidak bisa tidur semalaman…….</span></span></p>
+  </div>
+
+  <div class="notes">
+    <b>（※1）鎮火する（ちんかする）</b>：api padam / berhasil dipadamkan (to be extinguished)　／　<b>（※2）避難指示解除（ひなんしじかいじょ）</b>：pencabutan perintah mengungsi (lift of the evacuation order)　／　<b>（※3）一様に（いちように）</b>：serentak, semuanya sama (all).
+  </div>
+
+  <div class="questions">
+    <div class="q" data-answer="1">
+      <div class="q-title">問1　この記事からわからないことはどれか。<small>Hal apa yang tidak dapat diketahui dari artikel ini?</small></div>
+      <label class="opt"><input type="radio" name="d4q2" value="1"><span><span class="opt-jp">火事の起きた時間</span><span class="opt-id">Waktu terjadinya kebakaran.</span></span></label>
+      <label class="opt"><input type="radio" name="d4q2" value="2"><span><span class="opt-jp">火事の場所</span><span class="opt-id">Tempat terjadinya kebakaran.</span></span></label>
+      <label class="opt"><input type="radio" name="d4q2" value="3"><span><span class="opt-jp">避難場所</span><span class="opt-id">Tempat pengungsiannya.</span></span></label>
+      <label class="opt"><input type="radio" name="d4q2" value="4"><span><span class="opt-jp">付近住民のようす</span><span class="opt-id">Keadaan warga di sekitar.</span></span></label>
+      <div class="tools"><button class="show" type="button">Show answer</button></div>
+      <div class="ans">
+        <div class="key">Jawaban: 1</div>
+        <ul>
+          <li>Artikel hanya menyebut tanggal (「八日に起きた」), bukan jam kejadiannya.</li>
+          <li><b>2 ✗</b> jelas: 栃木県のタイヤ工場. <b>3 ✗</b> jelas: 避難場所の体育館. <b>4 ✗</b> jelas: 付近住民 lega tetapi lelah karena tidak tidur semalaman.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="q" data-answer="2">
+      <div class="q-title">問2　この記事の内容と合っているものはどれか。<small>Pernyataan mana yang sesuai dengan isi artikel?</small></div>
+      <label class="opt"><input type="radio" name="d4q3" value="1"><span><span class="opt-jp">タイヤ工場の火事の音がうるさく、住民は眠れなかった。</span><span class="opt-id">Suara kebakaran pabrik ban berisik sehingga warga tidak bisa tidur.</span></span></label>
+      <label class="opt"><input type="radio" name="d4q3" value="2"><span><span class="opt-jp">タイヤ工場の火事のせいで、窓を閉めなければならなかった。</span><span class="opt-id">Karena kebakaran pabrik ban, jendela harus ditutup.</span></span></label>
+      <label class="opt"><input type="radio" name="d4q3" value="3"><span><span class="opt-jp">避難していた住民は、体育館で寝ることができて安心した。</span><span class="opt-id">Warga yang mengungsi merasa tenang karena bisa tidur di gedung olahraga.</span></span></label>
+      <label class="opt"><input type="radio" name="d4q3" value="4"><span><span class="opt-jp">避難していた住民は、夜のうちに自宅に帰ることができた。</span><span class="opt-id">Warga yang mengungsi bisa pulang ke rumah pada malam itu.</span></span></label>
+      <div class="tools"><button class="show" type="button">Show answer</button></div>
+      <div class="ans">
+        <div class="key">Jawaban: 2</div>
+        <ul>
+          <li>Judul 「窓閉め切り眠れぬ一夜」 + asap/arang dari kebakaran → jendela ditutup rapat karena kebakaran.</li>
+          <li><b>1 ✗</b> bukan suara, tetapi bau/asap. <b>3 ✗</b> 「一晩眠れなかった」: justru tidak bisa tidur. <b>4 ✗</b> pulangnya setelah api padam (pagi 9), bukan malam itu.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== SECTION 3 (貿易の会話＋グラフ) ================== -->
+<section class="panel">
+  <div class="panel-head"><span class="tag">問題3</span><h2>次の会話と文章を読んで、あとの問いに答えなさい。</h2></div>
+
+  <div class="reading">
+    <p><span class="sent"><span class="jp">Aさん：日本の輸入額（※1）、68兆円（※2）もあるそうですよ。</span><span class="id">A: Katanya nilai impor（※1）Jepang mencapai 68 triliun yen（※2）, lho.</span></span></p>
+    <p><span class="sent"><span class="jp">Bさん：いろいろなものを輸入していますからね。</span><span class="id">B: Ya, karena mereka mengimpor berbagai macam barang.</span></span></p>
+    <p><span class="sent"><span class="jp">やっぱり、アメリカからの輸入がいちばん多いんでしょうね。</span><span class="id">Pastinya impor dari Amerika yang paling banyak, ya.</span></span></p>
+    <p><span class="sent"><span class="jp">Aさん：いや、中国がトップです。</span><span class="id">A: Tidak, China yang paling atas.</span></span></p>
+    <p><span class="sent"><span class="jp">輸出も2008年までの約50年はアメリカが1位でしたが、その後、中国とアメリカが何度か入れ替わって……。</span><span class="id">Untuk ekspor pun, sekitar 50 tahun sampai 2008 Amerika yang nomor satu, tetapi setelah itu China dan Amerika beberapa kali bergantian…….</span></span></p>
+    <p><span class="sent"><span class="jp">我が国は、中国については輸出より輸入のほうが多いですね。</span><span class="id">Negara kita, khusus untuk China, impornya lebih banyak daripada ekspornya.</span></span></p>
+  </div>
+
+  <div class="reading" style="margin-top:14px;">
+    <p><span class="sent"><span class="jp">日本の主な貿易相手国は中国、アメリカ、韓国、台湾などです。</span><span class="id">Mitra dagang utama Jepang adalah China, Amerika, Korea, dan Taiwan.</span></span></p>
+    <p><span class="sent"><span class="jp">輸入額・輸出額とも中国がトップで、輸入額は17.5兆円に達しています。</span><span class="id">Baik nilai impor maupun ekspor, China yang teratas, dengan nilai impor mencapai 17,5 triliun yen.</span></span></p>
+    <p><span class="sent"><span class="jp">アメリカはその半分以下です。</span><span class="id">Amerika kurang dari setengahnya.</span></span></p>
+    <p><span class="sent"><span class="jp">輸出額では中国とアメリカの差はさほど大きくありませんが、台湾や韓国は中国の3割程度です。</span><span class="id">Dalam hal nilai ekspor, selisih China dan Amerika tidak begitu besar, tetapi Taiwan dan Korea sekitar 30% dari China.</span></span></p>
+    <p><span class="sent"><span class="jp">ほとんどの国は輸入額より輸出額のほうが多いですが、中国のみ輸入額のほうが多くなっています。</span><span class="id">Hampir semua negara nilai ekspornya lebih besar daripada impornya, tetapi hanya China yang nilai impornya lebih besar.</span></span></p>
+  </div>
+
+  <div class="notes">
+    <b>（※1）輸入額（ゆにゅうがく）</b>：nilai impor (import monetary value)　／　<b>（※2）68兆円（ちょうえん）</b>＝68.000.000.000.000 yen (data tahun 2020).
+  </div>
+
+  <div class="charts">
+    <div class="chart">
+      <h4>1</h4>
+      <div class="crow"><span class="name">米国</span><span class="bars"><i class="bar exp" style="width:65%"></i><i class="bar" style="width:35%"></i></span></div>
+      <div class="crow"><span class="name">台湾</span><span class="bars"><i class="bar exp" style="width:23%"></i><i class="bar" style="width:10%"></i></span></div>
+      <div class="crow"><span class="name">中国</span><span class="bars"><i class="bar exp" style="width:78%"></i><i class="bar" style="width:88%"></i></span></div>
+      <div class="crow"><span class="name">韓国</span><span class="bars"><i class="bar exp" style="width:20%"></i><i class="bar" style="width:13%"></i></span></div>
+      <div class="axis"><span>0</span><span>5</span><span>10</span><span>15</span><span>20（兆円）</span></div>
+    </div>
+    <div class="chart">
+      <h4>2</h4>
+      <div class="crow"><span class="name">米国</span><span class="bars"><i class="bar exp" style="width:38%"></i><i class="bar" style="width:63%"></i></span></div>
+      <div class="crow"><span class="name">台湾</span><span class="bars"><i class="bar exp" style="width:15%"></i><i class="bar" style="width:25%"></i></span></div>
+      <div class="crow"><span class="name">中国</span><span class="bars"><i class="bar exp" style="width:88%"></i><i class="bar" style="width:75%"></i></span></div>
+      <div class="crow"><span class="name">韓国</span><span class="bars"><i class="bar exp" style="width:13%"></i><i class="bar" style="width:28%"></i></span></div>
+      <div class="axis"><span>0</span><span>5</span><span>10</span><span>15</span><span>20（兆円）</span></div>
+    </div>
+    <div class="chart">
+      <h4>3</h4>
+      <div class="crow"><span class="name">米国</span><span class="bars"><i class="bar exp" style="width:63%"></i><i class="bar" style="width:35%"></i></span></div>
+      <div class="crow"><span class="name">台湾</span><span class="bars"><i class="bar exp" style="width:25%"></i><i class="bar" style="width:45%"></i></span></div>
+      <div class="crow"><span class="name">中国</span><span class="bars"><i class="bar exp" style="width:78%"></i><i class="bar" style="width:88%"></i></span></div>
+      <div class="crow"><span class="name">韓国</span><span class="bars"><i class="bar exp" style="width:20%"></i><i class="bar" style="width:13%"></i></span></div>
+      <div class="axis"><span>0</span><span>5</span><span>10</span><span>15</span><span>20（兆円）</span></div>
+    </div>
+    <div class="chart">
+      <h4>4</h4>
+      <div class="crow"><span class="name">米国</span><span class="bars"><i class="bar exp" style="width:65%"></i><i class="bar" style="width:38%"></i></span></div>
+      <div class="crow"><span class="name">台湾</span><span class="bars"><i class="bar exp" style="width:23%"></i><i class="bar" style="width:10%"></i></span></div>
+      <div class="crow"><span class="name">中国</span><span class="bars"><i class="bar exp" style="width:88%"></i><i class="bar" style="width:75%"></i></span></div>
+      <div class="crow"><span class="name">韓国</span><span class="bars"><i class="bar exp" style="width:23%"></i><i class="bar" style="width:13%"></i></span></div>
+      <div class="axis"><span>0</span><span>5</span><span>10</span><span>15</span><span>20（兆円）</span></div>
+    </div>
+  </div>
+  <div class="legend"><span><i style="background:#2f3a33"></i>輸出</span><span><i style="background:#a9b3aa"></i>輸入</span><span>単位：兆円（2020年）</span></div>
+
+  <div class="questions">
+    <div class="q" data-answer="3,5">
+      <div class="q-title">問1　あとの文から正しいものを選びなさい。<small>Pilih pernyataan yang sesuai dengan isi percakapan dan artikel.</small></div>
+      <label class="opt"><input type="checkbox" name="d4q4" value="1"><span><span class="opt-jp">日本で最も輸出額が多いのは、アメリカである。</span><span class="opt-id">Negara tujuan ekspor terbesar Jepang adalah Amerika.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q4" value="2"><span><span class="opt-jp">日本で最も輸入額が多いのは、アメリカである。</span><span class="opt-id">Negara asal impor terbesar Jepang adalah Amerika.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q4" value="3"><span><span class="opt-jp">日本で最も輸出額が多いのは、中国である。</span><span class="opt-id">Negara tujuan ekspor terbesar Jepang adalah China.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q4" value="4"><span><span class="opt-jp">日本の中国への輸出額は輸入額より多い。</span><span class="opt-id">Nilai ekspor Jepang ke China lebih besar daripada impornya.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q4" value="5"><span><span class="opt-jp">日本の中国への輸出額は輸入額より少ない。</span><span class="opt-id">Nilai ekspor Jepang ke China lebih kecil daripada impornya.</span></span></label>
+      <div class="tools"><button class="show" type="button">Show answer</button></div>
+      <div class="ans">
+        <div class="key">Jawaban: 3 dan 5</div>
+        <ul>
+          <li><b>3 ✓</b> — 「輸入額・輸出額とも中国がトップ」.</li>
+          <li><b>5 ✓</b> — 「中国のみ輸入額のほうが多くなっています」→ ekspor ke China lebih sedikit.</li>
+          <li><b>1 ✗</b> / <b>2 ✗</b> — Amerika bukan nomor satu untuk ekspor maupun impor. <b>4 ✗</b> — kebalikan dari isi bacaan.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="q" data-answer="1">
+      <div class="q-title">問2　文章の内容と合っているグラフはどれか。<small>Grafik mana yang sesuai dengan isi artikel?</small></div>
+      <label class="opt"><input type="radio" name="d4q5" value="1"><span><span class="opt-jp">1</span><span class="opt-id">Grafik 1</span></span></label>
+      <label class="opt"><input type="radio" name="d4q5" value="2"><span><span class="opt-jp">2</span><span class="opt-id">Grafik 2</span></span></label>
+      <label class="opt"><input type="radio" name="d4q5" value="3"><span><span class="opt-jp">3</span><span class="opt-id">Grafik 3</span></span></label>
+      <label class="opt"><input type="radio" name="d4q5" value="4"><span><span class="opt-jp">4</span><span class="opt-id">Grafik 4</span></span></label>
+      <div class="tools"><button class="show" type="button">Show answer</button></div>
+      <div class="ans">
+        <div class="key">Jawaban: 1</div>
+        <ul>
+          <li>Grafik 1: China import (≈17,5) &gt; ekspor; ekspor China dan Amerika selisih kecil; Taiwan &amp; Korea sekitar 30% dari China; negara lain ekspor &gt; impor. Semua cocok.</li>
+          <li><b>2 ✗</b> Amerika impornya justru lebih besar. <b>3 ✗</b> Taiwan impornya lebih besar. <b>4 ✗</b> China ekspornya lebih besar dari impor.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== SECTION 4 (ストレスと食事) ================== -->
+<section class="panel">
+  <div class="panel-head"><span class="tag">問題4</span><h2>次の会話を読んで、あとの文から正しいものを選びなさい。</h2></div>
+
+  <div class="reading">
+    <p><span class="sent"><span class="jp">女の人：あら、ごはんそんなに残しちゃって……。</span><span class="id">Wanita: Wah, makanannya sisa sebanyak itu…….</span></span></p>
+    <p><span class="sent"><span class="jp">具合でも悪いの？</span><span class="id">Kamu sakit, ya?</span></span></p>
+    <p><span class="sent"><span class="jp">男の人：いや、体はどこも悪くないんだけど、食欲がなくて。</span><span class="id">Pria: Tidak, badanku tidak sakit, hanya tidak ada nafsu makan.</span></span></p>
+    <p><span class="sent"><span class="jp">きっとストレスのせいだと思うんだ。</span><span class="id">Pasti karena stres, pikirku.</span></span></p>
+    <p><span class="sent"><span class="jp">最近、仕事があんまりうまくいってないから。</span><span class="id">Akhir-akhir ini pekerjaanku tidak begitu lancar.</span></span></p>
+    <p><span class="sent"><span class="jp">女の人：そうなの？</span><span class="id">Wanita: Begitu, ya?</span></span></p>
+    <p><span class="sent"><span class="jp">私は、ストレスがあると食べすぎちゃって太るから、いやになっちゃう。</span><span class="id">Kalau aku sedang stres, malah makan berlebihan dan jadi gemuk, jadi menyebalkan.</span></span></p>
+    <p><span class="sent"><span class="jp">一度、体重が増えると元に戻らないし。</span><span class="id">Sekali berat badan naik, tidak kembali lagi.</span></span></p>
+    <p><span class="sent"><span class="jp">男の人：いいなあ、おれ、体重も減っちゃったよ。</span><span class="id">Pria: Enak ya, berat badanku malah turun.</span></span></p>
+    <p><span class="sent"><span class="jp">女の人：あら、それはあんまり良くないんじゃない？</span><span class="id">Wanita: Wah, itu justru tidak bagus, bukan?</span></span></p>
+    <p><span class="sent"><span class="jp">無理しても食べたほうがいいよ。</span><span class="id">Sebaiknya tetap makan meskipun dipaksakan.</span></span></p>
+    <p><span class="sent"><span class="jp">でも、それより、ストレスを解消する（※）ことを考えなきゃ。</span><span class="id">Tapi lebih dari itu, kamu harus memikirkan cara menghilangkan stres（※）.</span></span></p>
+  </div>
+
+  <div class="notes">
+    <b>（※）ストレスを解消する（かいしょうする）</b>：menghilangkan / mengurangi stres (to reduce stress).
+  </div>
+
+  <div class="pies">
+    <div class="pie-wrap">
+      <div class="pie" style="background:conic-gradient(#2f3a33 0 45%, #e8eee6 45% 63%, #9aa39c 63% 85%, #c9d6c4 85% 93%, #f2f5ef 93% 100%)"></div>
+      男性
+    </div>
+    <div class="pie-wrap">
+      <div class="pie" style="background:conic-gradient(#2f3a33 0 30%, #c9d6c4 30% 55%, #e8eee6 55% 75%, #9aa39c 75% 92%, #f2f5ef 92% 100%)"></div>
+      女性
+    </div>
+  </div>
+  <div class="pie-legend">
+    <span><i style="background:#2f3a33"></i>変わらない</span>
+    <span><i style="background:#c9d6c4"></i>多くなる</span>
+    <span><i style="background:#e8eee6"></i>少なくなる</span>
+    <span><i style="background:#9aa39c"></i>多くなるときも少なくなるときもある</span>
+    <span><i style="background:#f2f5ef;border:1px solid #cfdcc8"></i>わからない</span>
+  </div>
+  <div class="notes">図：ストレスを感じているときの食事の量の変化（男性・女性）。</div>
+
+  <div class="questions">
+    <div class="q" data-answer="3,4">
+      <div class="q-title">あとの文から正しいものを選びなさい。<small>Pilih pernyataan yang sesuai dengan isi percakapan (jawaban bisa lebih dari satu).</small></div>
+      <label class="opt"><input type="checkbox" name="d4q6" value="1"><span><span class="opt-jp">男の人は、病気で食事の量が減っている。</span><span class="opt-id">Pria itu makan lebih sedikit karena sakit.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q6" value="2"><span><span class="opt-jp">男の人は、ストレスのせいで病気になった。</span><span class="opt-id">Pria itu jatuh sakit karena stres.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q6" value="3"><span><span class="opt-jp">女の人は、ストレスがあっても食欲は減らない。</span><span class="opt-id">Wanita itu nafsu makannya tidak berkurang meskipun sedang stres.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q6" value="4"><span><span class="opt-jp">女の人は、ストレスがあると体重が増える。</span><span class="opt-id">Wanita itu berat badannya naik kalau sedang stres.</span></span></label>
+      <label class="opt"><input type="checkbox" name="d4q6" value="5"><span><span class="opt-jp">男の人のストレスは、体重が減ったことが原因である。</span><span class="opt-id">Stres pria itu disebabkan oleh turunnya berat badan.</span></span></label>
+      <div class="tools"><button class="show" type="button">Show answer</button></div>
+      <div class="ans">
+        <div class="key">Jawaban: 3 dan 4</div>
+        <ul>
+          <li><b>1 ✗</b> — 「体はどこも悪くない」: bukan karena sakit. <b>2 ✗</b> — dia tidak sakit, hanya tidak ada nafsu makan.</li>
+          <li><b>3 ✓</b> — 「食べすぎちゃって」: nafsu makannya tidak berkurang, malah bertambah.</li>
+          <li><b>4 ✓</b> — 「ストレスがあると食べすぎて太る」.</li>
+          <li><b>5 ✗</b> — sebab-akibatnya terbalik: stres dulu, lalu berat badannya turun.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="hint">Tombol bahasa di kanan bawah mengganti seluruh bacaan — 日本語 / Indonesia / 両方. Klik satu kalimat untuk menggantinya sendiri, dan tombol <b>ID</b> di kanan tiap pilihan hanya menerjemahkan pilihan itu.</p>
+</main>
+
+<div class="floating" aria-label="Pilih bahasa">
+  <button id="btnJp" class="active" type="button">日本語</button>
+  <button id="btnId" type="button">Indonesia</button>
+  <button id="btnBoth" type="button">両方</button>
+</div>
+
+<script>
+/* ---------- 1. klik kalimat: Jepang ⇄ Indonesia ---------- */
+document.querySelectorAll('.sent').forEach(s => {
+  s.setAttribute('role', 'button');
+  s.setAttribute('tabindex', '0');
+  s.setAttribute('aria-label', 'Ganti bahasa kalimat ini');
+  const toggle = () => {
+    if (document.body.classList.contains('dual')) return;
+    s.classList.remove('a');
+    s.classList.toggle('is-id');
+    void s.offsetWidth;
+    s.classList.add('a');
+    setTimeout(() => s.classList.remove('a'), 340);
+  };
+  s.addEventListener('click', toggle);
+  s.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+  });
+});
+
+/* ---------- 2. tombol bahasa seluruh halaman ---------- */
+const body = document.body;
+const btns = { jp: document.getElementById('btnJp'), id: document.getElementById('btnId'), both: document.getElementById('btnBoth') };
+function setLang(mode) {
+  body.classList.toggle('dual', mode === 'both');
+  if (mode !== 'both') {
+    document.querySelectorAll('.sent').forEach(s => s.classList.toggle('is-id', mode === 'id'));
+  }
+  Object.entries(btns).forEach(([k, b]) => b.classList.toggle('active', k === mode));
+}
+btns.jp.onclick = () => setLang('jp');
+btns.id.onclick = () => setLang('id');
+btns.both.onclick = () => setLang('both');
+
+/* ---------- 3. Show answer + switch ID per soal / per pilihan ---------- */
+document.querySelectorAll('.q').forEach(q => {
+  const key = (q.dataset.answer || '').split(',').map(s => s.trim()).filter(Boolean);
+  const btn = q.querySelector('.show');
+  const ans = q.querySelector('.ans');
+
+  /* tombol ID: hanya terjemahan instruksi soal */
+  const peek = document.createElement('button');
+  peek.type = 'button';
+  peek.className = 'peek';
+  peek.textContent = 'ID';
+  peek.title = 'Tampilkan terjemahan instruksi soal';
+  peek.setAttribute('aria-pressed', 'false');
+  q.querySelector('.q-title').appendChild(peek);
+  peek.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    const open = q.classList.toggle('reveal-id');
+    peek.classList.toggle('open', open);
+    peek.setAttribute('aria-pressed', String(open));
+    peek.textContent = open ? 'Tutup' : 'ID';
+  });
+
+  /* switch per pilihan jawaban */
+  q.querySelectorAll('.opt').forEach(opt => {
+    const sw = document.createElement('button');
+    sw.type = 'button';
+    sw.className = 'peek-opt';
+    sw.textContent = 'ID';
+    sw.title = 'Terjemahkan pilihan ini';
+    opt.appendChild(sw);
+    sw.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const open = opt.classList.toggle('reveal');
+      sw.classList.toggle('open', open);
+      sw.textContent = open ? 'JP' : 'ID';
+    });
+  });
+
+  btn.addEventListener('click', () => {
+    const open = ans.classList.toggle('show');
+    btn.classList.toggle('open', open);
+    btn.textContent = open ? 'Sembunyikan jawaban' : 'Show answer';
+    q.querySelectorAll('.opt').forEach(o => {
+      const input = o.querySelector('input');
+      const right = key.includes(input.value);
+      o.classList.toggle('correct', open && right);
+      o.classList.toggle('picked-wrong', open && input.checked && !right);
+    });
+  });
+});
+</script>
+</body>
+</html>
