@@ -5,7 +5,7 @@
     "schema_version": "1.0",
     "level": "N3",
     "explanation_language": "id (Bahasa Indonesia); istilah Jepang tetap dalam Jepang",
-    "total_questions": 150,
+    "total_questions": 154,
     "total_passages": 13,
     "how_to_read": {
       "options[].is_correct": "true untuk jawaban kunci. Untuk soal sentence_order, true hanya untuk potongan yang jatuh di posisi ★.",
@@ -6795,6 +6795,207 @@
         "せいで",
         "bentuk-nomina",
         "bunpou"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "n3-151",
+      "number": 151,
+      "section": "bunpou",
+      "type": "sentence_order",
+      "topic": "つまり（並べ替え）",
+      "instruction_id": "Susun potongan kata menjadi kalimat yang benar, lalu pilih potongan yang jatuh di posisi ★.",
+      "prompt": "＿＿ ＿＿ ★ ＿＿ 仕事が入って、友達と遊べなかった。",
+      "prompt_translation_id": "Kemarin — yaitu hari Minggu — ada pekerjaan yang masuk, jadi tidak bisa bermain dengan teman.",
+      "options": [
+        {
+          "key": "A",
+          "text": "つまり",
+          "is_correct": false,
+          "position_in_sentence": 2,
+          "reason": "Posisi ke-2. つまり = 'yaitu/dengan kata lain', dipakai untuk menjelaskan ulang kata sebelumnya (昨日 → 日曜日)."
+        },
+        {
+          "key": "B",
+          "text": "に",
+          "is_correct": false,
+          "position_in_sentence": 4,
+          "reason": "Posisi ke-4. Partikel penunjuk waktu setelah 日曜日: 日曜日に仕事が入って."
+        },
+        {
+          "key": "C",
+          "text": "日曜日",
+          "is_correct": true,
+          "position_in_sentence": 3,
+          "reason": "Posisi ke-3 (tanda ★). 昨日を言い換える語: 昨日、つまり日曜日に."
+        },
+        {
+          "key": "D",
+          "text": "昨日",
+          "is_correct": false,
+          "position_in_sentence": 1,
+          "reason": "Posisi ke-1. Kata waktu pembuka kalimat; つまり menjelaskan ulang kata ini."
+        }
+      ],
+      "correct_order": [
+        "D",
+        "A",
+        "C",
+        "B"
+      ],
+      "full_sentence": "昨日、つまり日曜日に仕事が入って、友達と遊べなかった。",
+      "correct_option": "C",
+      "correct_text": "日曜日",
+      "explanation": "Urutan: 昨日 → つまり → 日曜日 → に (+ 仕事が入って、友達と遊べなかった). 『昨日、つまり日曜日に』 = kemarin, yaitu hari Minggu. ★ = 日曜日.",
+      "tags": [
+        "つまり",
+        "並べ替え"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "n3-152",
+      "number": 152,
+      "section": "moji_goi",
+      "type": "synonym",
+      "topic": "お～します（謙譲語）",
+      "instruction_id": "Pilih pilihan yang artinya paling dekat dengan kalimat/kata soal.",
+      "prompt": "お茶をお持ちします。",
+      "prompt_translation_id": "Saya akan membawakan teh (untuk Anda).",
+      "options": [
+        {
+          "key": "A",
+          "text": "私が飲みます",
+          "is_correct": false,
+          "position_in_sentence": null,
+          "reason": "飲む = minum. お持ちします berbicara soal membawa, bukan minum."
+        },
+        {
+          "key": "B",
+          "text": "私が持ってきます",
+          "is_correct": true,
+          "position_in_sentence": null,
+          "reason": "Benar. お/ご + kata kerja bentuk ます + します adalah 謙譲語: 「(saya) melakukan sesuatu untuk Anda」. お持ちします = 持ってきます (saya bawakan)."
+        },
+        {
+          "key": "C",
+          "text": "相手が飲みます",
+          "is_correct": false,
+          "position_in_sentence": null,
+          "reason": "Pelakunya salah: 謙譲語 お持ちします pelakunya pembicara (saya), bukan lawan bicara. Lagi pula 飲む = minum."
+        },
+        {
+          "key": "D",
+          "text": "相手が持ってきます",
+          "is_correct": false,
+          "position_in_sentence": null,
+          "reason": "Kalau yang membawa lawan bicara, bentuk hormatnya 持ってきます (sonkeigo になります), bukan お持ちします yang merendahkan diri sendiri."
+        }
+      ],
+      "correct_option": "B",
+      "correct_text": "私が持ってきます",
+      "explanation": "お持ちします = 謙譲語 dari 持ってきます。Artinya: saya (akan) membawakan untuk Anda. Jadi kalimat yang sama maknanya: 私が持ってきます.",
+      "tags": [
+        "敬語",
+        "謙譲語",
+        "ごい"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "n3-153",
+      "number": 153,
+      "section": "moji_goi",
+      "type": "fill_blank",
+      "topic": "～きる（完全に）",
+      "instruction_id": "Pilih jawaban yang paling tepat untuk mengisi bagian kosong (　　).",
+      "prompt": "そんなにたくさんの服、そのかばんに入り（　　）の？",
+      "prompt_translation_id": "Baju sebanyak itu, apakah semuanya bisa masuk ke tas itu?",
+      "options": [
+        {
+          "key": "A",
+          "text": "上げる",
+          "is_correct": false,
+          "position_in_sentence": null,
+          "reason": "入り上げる bukan kata yang dipakai; 上げる = menaikkan. Tidak menjawab 'apakah semuanya muat'."
+        },
+        {
+          "key": "B",
+          "text": "きる",
+          "is_correct": true,
+          "position_in_sentence": null,
+          "reason": "Benar. ～きる = 完全に～する / すっかり～する. 入りきる = bisa masuk seluruhnya (muat semua)."
+        },
+        {
+          "key": "C",
+          "text": "かける",
+          "is_correct": false,
+          "position_in_sentence": null,
+          "reason": "入りかける = hampir masuk / baru mulai masuk, bukan 'muat seluruhnya'."
+        },
+        {
+          "key": "D",
+          "text": "たて",
+          "is_correct": false,
+          "position_in_sentence": null,
+          "reason": "入りたて = baru masuk (baru saja masuk), tidak menjawab apakah semua baju muat di tas."
+        }
+      ],
+      "correct_option": "B",
+      "correct_text": "きる",
+      "explanation": "入りきる = bisa masuk seluruhnya/muat semua. ～きる menyatakan sesuatu berlangsung sampai habis/penuh. Soal menanyakan apakah semua baju itu muat di dalam tas.",
+      "tags": [
+        "複合動詞",
+        "ごい"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "n3-154",
+      "number": 154,
+      "section": "moji_goi",
+      "type": "fill_blank",
+      "topic": "～たて（とれたて）",
+      "instruction_id": "Pilih jawaban yang paling tepat untuk mengisi bagian kosong (　　).",
+      "prompt": "私はスーパーへは、あまり行きません。市場の野菜のほうが、とれ（　　　）で安い。",
+      "prompt_translation_id": "Saya jarang pergi ke supermarket. Sayur di pasar lebih segar (baru dipetik) dan murah.",
+      "options": [
+        {
+          "key": "A",
+          "text": "上げて",
+          "is_correct": false,
+          "position_in_sentence": null,
+          "reason": "とれ上げて bukan kata yang ada; 取り上げる ditulis dengan 取, dan artinya 'mengangkat/mengambil'."
+        },
+        {
+          "key": "B",
+          "text": "きって",
+          "is_correct": false,
+          "position_in_sentence": null,
+          "reason": "とれきって tidak dipakai; 切って = memotong, bukan 'baru dipetik'."
+        },
+        {
+          "key": "C",
+          "text": "かけて",
+          "is_correct": false,
+          "position_in_sentence": null,
+          "reason": "とれかけて = hampir terpetik/jatuh, bukan menyatakan sayur yang baru dipanen."
+        },
+        {
+          "key": "D",
+          "text": "たて",
+          "is_correct": true,
+          "position_in_sentence": null,
+          "reason": "Benar. ～たて = baru saja (dilakukan/dipanen). とれたて = baru dipetik (segar)."
+        }
+      ],
+      "correct_option": "D",
+      "correct_text": "たて",
+      "explanation": "とれたて = baru saja dipetik → sayur segar. ～たて menyatakan 'baru selesai dilakukan'. 『市場の野菜のほうが、とれたてで安い』 = sayur pasar lebih segar dan murah.",
+      "tags": [
+        "複合動詞",
+        "ごい",
+        "形容動詞"
       ],
       "confidence": "high"
     }
